@@ -18,8 +18,16 @@ const LEVEL_EARNINGS = [
   { level: 9, earning: 70 },
 ];
 
-// ── Single Task Card ───────────────────────────────────────────────────────────
-const TaskCard = ({ task, index, onDone, currentEarning }) => {
+const formatWait = (seconds) => {
+  const total = Math.max(0, Number(seconds) || 0);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  if (mins > 0) return `${mins}:${secs.toString().padStart(2, '0')}`;
+  return `${secs}s`;
+};
+
+// ── One task row. Tasks stack top to bottom, one line each. ──────────────────
+const TaskCard = ({ task, index, total, onDone, currentEarning }) => {
   const [phase, setPhase] = useState('idle');
   const [timeLeft, setTimeLeft] = useState(task.time_required);
   const [verCode, setVerCode] = useState('');
@@ -28,7 +36,6 @@ const TaskCard = ({ task, index, onDone, currentEarning }) => {
   const intervalRef = useRef(null);
 
   const startTask = async () => {
-    // Immediately start timer and open URL — don't wait for API
     if (task.url) window.open(task.url, '_blank');
     setPhase('timer');
     setTimeLeft(Math.max(1, Number(task.time_required) || 60));
@@ -42,7 +49,6 @@ const TaskCard = ({ task, index, onDone, currentEarning }) => {
         return prev - 1;
       });
     }, 1000);
-    // Fire API in background — don't block UI
     api.post('/tasks/start/', { task_id: task.id }).catch(() => {});
   };
 
@@ -62,54 +68,43 @@ const TaskCard = ({ task, index, onDone, currentEarning }) => {
   useEffect(() => () => clearInterval(intervalRef.current), []);
 
   const required = Math.max(1, Number(task.time_required) || 60);
-  const mins = Math.floor(timeLeft / 60);
-  const secs = timeLeft % 60;
   const progress = Math.min(100, Math.max(0, ((required - timeLeft) / required) * 100));
-
-  const stage = (
-    <div className={`lux-stage lux-logo-stage${index === 0 ? ' lux-stage-hero' : ''}`} onClick={phase === 'idle' ? startTask : undefined}>
-      <span className="lux-logo-glow" aria-hidden="true" />
-      <span className="lux-orbit lux-orbit-a" aria-hidden="true" />
-      <span className="lux-orbit lux-orbit-b" aria-hidden="true" />
-      <span className="lux-spark lux-spark-a" aria-hidden="true" />
-      <span className="lux-spark lux-spark-b" aria-hidden="true" />
-      <span className="lux-spark lux-spark-c" aria-hidden="true" />
-      <span className="instova-logo-frame">
-        <span className="instova-logo-ring" aria-hidden="true" />
-        <img src={taskLogo} alt="" className="lux-task-logo" />
-      </span>
-      {phase === 'timer' && (
-        <div className="lux-stage-overlay">
-          <span className="lux-timer">{mins > 0 ? `${mins}:${secs.toString().padStart(2, '0')}` : secs}</span>
-          <span className="lux-stage-note">Please wait</span>
-          <span className="lux-progress"><span style={{ width: `${progress}%` }} /></span>
-        </div>
-      )}
-      {phase === 'done' && <div className="lux-stage-overlay"><span className="lux-stage-note">Completed</span></div>}
-    </div>
-  );
+  const step = index + 1;
 
   return (
-    <article className="lux-task">
-      {stage}
+    <article className={`task-line is-${phase}`}>
+      <span className="task-line-num">{step}</span>
+      <img src={taskLogo} alt="" className="task-line-logo" />
+      <div className="task-line-copy">
+        <strong>{task.title || `Task ${step}`}</strong>
+        <span>Step {step} of {total} · {formatWait(required)} · Rs {currentEarning}</span>
+        {phase === 'timer' && (
+          <div className="task-line-wait">
+            <em>{formatWait(timeLeft)} left</em>
+            <span className="lux-progress"><span style={{ width: `${progress}%` }} /></span>
+          </div>
+        )}
+        {phase === 'done' && <em className="task-line-earned">+Rs {earning} earned</em>}
+        {phase === 'error' && <em className="task-line-error">{errMsg}</em>}
+      </div>
       {phase === 'idle' && (
-        <button type="button" onClick={startTask} className="lux-claim">Start Now</button>
+        <button type="button" onClick={startTask} className="lux-claim task-line-btn">Start Now</button>
+      )}
+      {phase === 'timer' && (
+        <button type="button" className="lux-claim task-line-btn" disabled>Please wait</button>
       )}
       {phase === 'ready' && (
-        <button type="button" onClick={completeTask} className="lux-claim">Claim Rs {currentEarning}</button>
+        <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Claim Rs {currentEarning}</button>
       )}
       {phase === 'verify' && (
-        <div className="lux-verify">
+        <div className="task-line-extra">
           <input value={verCode} onChange={(event) => setVerCode(event.target.value)} placeholder="Verification code" className="lux-input" />
-          <button type="button" onClick={completeTask} className="lux-claim">Submit</button>
+          <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Submit</button>
         </div>
       )}
-      {phase === 'done' && <p className="lux-earned">+Rs {earning} earned</p>}
+      {phase === 'done' && <span className="task-line-done">Done</span>}
       {phase === 'error' && (
-        <div className="text-center">
-          <p className="text-red-300 text-xs">{errMsg}</p>
-          <button type="button" onClick={() => { setPhase('idle'); setErrMsg(''); }} className="text-xs text-amber-200 underline">Retry</button>
-        </div>
+        <button type="button" onClick={() => { setPhase('idle'); setErrMsg(''); }} className="lux-claim task-line-btn">Retry</button>
       )}
     </article>
   );
@@ -282,20 +277,27 @@ const Tasks = () => {
             <span>{available.length > 0 ? 'Your next tasks open tomorrow. New members can complete the tasks allowed by their plan.' : 'Check back later for new tasks'}</span>
           </section>
         ) : (
-          <div className="lux-task-grid">
-            {visible.map((task, index) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                index={index}
-                currentEarning={currentEarning}
-                onDone={(newBalance) => {
-                  if (newBalance !== undefined) setWalletBalance(newBalance);
-                  setRefresh((value) => value + 1);
-                }}
-              />
-            ))}
-          </div>
+          <section className="task-room">
+            <header className="task-room-label">
+              <strong>Task Room</strong>
+              <span>Start from the top and finish one step at a time</span>
+            </header>
+            <div className="task-room-list">
+              {visible.map((task, index) => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  index={index}
+                  total={visible.length}
+                  currentEarning={currentEarning}
+                  onDone={(newBalance) => {
+                    if (newBalance !== undefined) setWalletBalance(newBalance);
+                    setRefresh((value) => value + 1);
+                  }}
+                />
+              ))}
+            </div>
+          </section>
         )}
 
         {completed.length > 0 && (
