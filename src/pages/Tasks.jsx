@@ -27,7 +27,7 @@ const formatWait = (seconds) => {
 };
 
 // ── One task row. Tasks stack top to bottom, one line each. ──────────────────
-const TaskCard = ({ task, index, total, onDone, currentEarning }) => {
+const TaskCard = ({ task, index, onDone, currentEarning }) => {
   const [phase, setPhase] = useState('idle');
   const [timeLeft, setTimeLeft] = useState(task.time_required);
   const [verCode, setVerCode] = useState('');
@@ -77,7 +77,7 @@ const TaskCard = ({ task, index, total, onDone, currentEarning }) => {
       <img src={taskLogo} alt="" className="task-line-logo" />
       <div className="task-line-copy">
         <strong>{task.title || `Task ${step}`}</strong>
-        <span>Step {step} of {total} · {formatWait(required)} · Rs {currentEarning}</span>
+        <span>{formatWait(required)} · Rs {currentEarning}</span>
         {phase === 'timer' && (
           <div className="task-line-wait">
             <em>{formatWait(timeLeft)} left</em>
@@ -87,25 +87,27 @@ const TaskCard = ({ task, index, total, onDone, currentEarning }) => {
         {phase === 'done' && <em className="task-line-earned">+Rs {earning} earned</em>}
         {phase === 'error' && <em className="task-line-error">{errMsg}</em>}
       </div>
-      {phase === 'idle' && (
-        <button type="button" onClick={startTask} className="lux-claim task-line-btn">Start Now</button>
-      )}
-      {phase === 'timer' && (
-        <button type="button" className="lux-claim task-line-btn" disabled>Please wait</button>
-      )}
-      {phase === 'ready' && (
-        <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Claim Rs {currentEarning}</button>
-      )}
-      {phase === 'verify' && (
-        <div className="task-line-extra">
-          <input value={verCode} onChange={(event) => setVerCode(event.target.value)} placeholder="Verification code" className="lux-input" />
-          <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Submit</button>
-        </div>
-      )}
-      {phase === 'done' && <span className="task-line-done">Done</span>}
-      {phase === 'error' && (
-        <button type="button" onClick={() => { setPhase('idle'); setErrMsg(''); }} className="lux-claim task-line-btn">Retry</button>
-      )}
+      <div className="task-line-action">
+        {phase === 'idle' && (
+          <button type="button" onClick={startTask} className="lux-claim task-line-btn">Start Now</button>
+        )}
+        {phase === 'timer' && (
+          <button type="button" className="lux-claim task-line-btn" disabled>Please wait</button>
+        )}
+        {phase === 'ready' && (
+          <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Claim Rs {currentEarning}</button>
+        )}
+        {phase === 'verify' && (
+          <>
+            <input value={verCode} onChange={(event) => setVerCode(event.target.value)} placeholder="Verification code" className="lux-input" />
+            <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Submit</button>
+          </>
+        )}
+        {phase === 'done' && <span className="task-line-done">Done</span>}
+        {phase === 'error' && (
+          <button type="button" onClick={() => { setPhase('idle'); setErrMsg(''); }} className="lux-claim task-line-btn">Retry</button>
+        )}
+      </div>
     </article>
   );
 };
@@ -280,7 +282,7 @@ const Tasks = () => {
           <section className="task-room">
             <header className="task-room-label">
               <strong>Task Room</strong>
-              <span>Start from the top and finish one step at a time</span>
+              <span>Step 1 is at the top. Each next task is on the line below.</span>
             </header>
             <div className="task-room-list">
               {visible.map((task, index) => (
@@ -288,7 +290,6 @@ const Tasks = () => {
                   key={task.id}
                   task={task}
                   index={index}
-                  total={visible.length}
                   currentEarning={currentEarning}
                   onDone={(newBalance) => {
                     if (newBalance !== undefined) setWalletBalance(newBalance);
@@ -301,14 +302,26 @@ const Tasks = () => {
         )}
 
         {completed.length > 0 && (
-          <section className="lux-done">
-            <p>Completed</p>
-            {completed.map((task) => (
-              <div key={task.id}>
-                <span>{task.title}</span>
-                <strong>+Rs {currentEarning}</strong>
-              </div>
-            ))}
+          <section className="task-room">
+            <header className="task-room-label">
+              <strong>Completed</strong>
+              <span>Finished tasks stay in the same line, under the open steps.</span>
+            </header>
+            <div className="task-room-list">
+              {completed.map((task, index) => (
+                <article key={task.id} className="task-line is-done">
+                  <span className="task-line-num">{index + 1}</span>
+                  <img src={taskLogo} alt="" className="task-line-logo" />
+                  <div className="task-line-copy">
+                    <strong>{task.title}</strong>
+                    <span>Finished</span>
+                  </div>
+                  <div className="task-line-action">
+                    <span className="task-line-done">+Rs {currentEarning}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
           </section>
         )}
 
