@@ -26,7 +26,32 @@ const formatWait = (seconds) => {
   return `${secs}s`;
 };
 
-// ── One task row. Tasks stack top to bottom, one line each. ──────────────────
+const orbStyle = (index) => ({
+  '--d': `${(index % 5) * 0.38}s`,
+  '--hue': `${(index * 32) % 360}deg`,
+});
+
+const TaskAura = ({ step, progress }) => (
+  <div className="task-orb-stage">
+    <span className="task-orb-bloom" />
+    <span className="task-orb-warp">
+      <span className="task-orb-plasma" />
+      <span className="task-orb-plasma task-orb-plasma-hot" />
+    </span>
+    <span className="task-orb-sheen" />
+    <span className="task-orb-sparks" aria-hidden="true">
+      <i /><i /><i /><i /><i /><i />
+    </span>
+    <span className="task-orb-coreglow" />
+    {progress != null && <span className="task-orb-meter" style={{ '--p': `${progress}%` }} />}
+    <span className="task-orb-bezel">
+      <img src={taskLogo} alt="" />
+    </span>
+    <span className="task-orb-step">{step}</span>
+  </div>
+);
+
+// ── One glowing task. Orbs stack top to bottom, like the reference. ──────────
 const TaskCard = ({ task, index, onDone, currentEarning }) => {
   const [phase, setPhase] = useState('idle');
   const [timeLeft, setTimeLeft] = useState(task.time_required);
@@ -72,40 +97,34 @@ const TaskCard = ({ task, index, onDone, currentEarning }) => {
   const step = index + 1;
 
   return (
-    <article className={`task-line is-${phase}`}>
-      <span className="task-line-num">{step}</span>
-      <img src={taskLogo} alt="" className="task-line-logo" />
-      <div className="task-line-copy">
+    <article className={`task-orb is-${phase}`} style={orbStyle(index)}>
+      <TaskAura step={step} progress={phase === 'timer' ? progress : null} />
+      <div className="task-orb-copy">
         <strong>{task.title || `Task ${step}`}</strong>
         <span>{formatWait(required)} · Rs {currentEarning}</span>
-        {phase === 'timer' && (
-          <div className="task-line-wait">
-            <em>{formatWait(timeLeft)} left</em>
-            <span className="lux-progress"><span style={{ width: `${progress}%` }} /></span>
-          </div>
-        )}
-        {phase === 'done' && <em className="task-line-earned">+Rs {earning} earned</em>}
-        {phase === 'error' && <em className="task-line-error">{errMsg}</em>}
+        {phase === 'timer' && <em className="task-orb-wait">{formatWait(timeLeft)} left</em>}
+        {phase === 'done' && <em className="task-orb-earned">+Rs {earning} earned</em>}
+        {phase === 'error' && <em className="task-orb-error">{errMsg}</em>}
       </div>
-      <div className="task-line-action">
+      <div className="task-orb-action">
         {phase === 'idle' && (
-          <button type="button" onClick={startTask} className="lux-claim task-line-btn">Start Now</button>
+          <button type="button" onClick={startTask} className="lux-claim task-orb-btn">Start Now</button>
         )}
         {phase === 'timer' && (
-          <button type="button" className="lux-claim task-line-btn" disabled>Please wait</button>
+          <button type="button" className="lux-claim task-orb-btn" disabled>Please wait</button>
         )}
         {phase === 'ready' && (
-          <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Claim Rs {currentEarning}</button>
+          <button type="button" onClick={completeTask} className="lux-claim task-orb-btn">Claim Rs {currentEarning}</button>
         )}
         {phase === 'verify' && (
           <>
             <input value={verCode} onChange={(event) => setVerCode(event.target.value)} placeholder="Verification code" className="lux-input" />
-            <button type="button" onClick={completeTask} className="lux-claim task-line-btn">Submit</button>
+            <button type="button" onClick={completeTask} className="lux-claim task-orb-btn">Submit</button>
           </>
         )}
-        {phase === 'done' && <span className="task-line-done">Done</span>}
+        {phase === 'done' && <span className="task-orb-done">Done</span>}
         {phase === 'error' && (
-          <button type="button" onClick={() => { setPhase('idle'); setErrMsg(''); }} className="lux-claim task-line-btn">Retry</button>
+          <button type="button" onClick={() => { setPhase('idle'); setErrMsg(''); }} className="lux-claim task-orb-btn">Retry</button>
         )}
       </div>
     </article>
@@ -282,7 +301,7 @@ const Tasks = () => {
           <section className="task-room">
             <header className="task-room-label">
               <strong>Task Room</strong>
-              <span>Step 1 is at the top. Each next task is on the line below.</span>
+              <span>Start from the top glow. Each next task sits below it.</span>
             </header>
             <div className="task-room-list">
               {visible.map((task, index) => (
@@ -305,19 +324,18 @@ const Tasks = () => {
           <section className="task-room">
             <header className="task-room-label">
               <strong>Completed</strong>
-              <span>Finished tasks stay in the same line, under the open steps.</span>
+              <span>Finished tasks stay glowing under the open steps.</span>
             </header>
             <div className="task-room-list">
               {completed.map((task, index) => (
-                <article key={task.id} className="task-line is-done">
-                  <span className="task-line-num">{index + 1}</span>
-                  <img src={taskLogo} alt="" className="task-line-logo" />
-                  <div className="task-line-copy">
+                <article key={task.id} className="task-orb is-complete" style={orbStyle(index + 3)}>
+                  <TaskAura step={index + 1} />
+                  <div className="task-orb-copy">
                     <strong>{task.title}</strong>
                     <span>Finished</span>
                   </div>
-                  <div className="task-line-action">
-                    <span className="task-line-done">+Rs {currentEarning}</span>
+                  <div className="task-orb-action">
+                    <span className="task-orb-done">+Rs {currentEarning}</span>
                   </div>
                 </article>
               ))}
