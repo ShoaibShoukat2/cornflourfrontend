@@ -181,28 +181,30 @@ const UserDetail = ({ userId, onBack }) => {
       {packagePayment && (
         <div className="bg-white rounded-2xl border border-gray-100 p-4">
           <p className="admin-detail-heading mb-3">User Information</p>
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
+          <div className="review-card">
+            <div className="review-copy">
               <p className="text-sm font-bold text-gray-800">{data.username}</p>
               <p className="text-xs text-gray-500">{data.email}</p>
               <p className="text-xs text-gray-400 mt-1">Date &amp; Time: {new Date(packagePayment.submitted_at).toLocaleString()}</p>
               {packagePayment.sender_name && <p className="text-xs text-gray-600 mt-1">Sender Name: {packagePayment.sender_name}</p>}
               {packagePayment.sender_number && <p className="text-xs text-gray-600">Sender Number: {packagePayment.sender_number}</p>}
               <p className="admin-detail-heading mt-3">Payment Details</p>
-              <p className="text-sm font-bold text-gray-800">
+              <p className="text-sm font-bold text-gray-800 mt-2">
                 {plans.find(plan => plan.key === packagePayment.package_name)?.name || packagePayment.package_name}
                 {' · '}Rs {packagePayment.amount}
               </p>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${packagePayment.status==='pending'?'bg-yellow-100 text-yellow-700':packagePayment.status==='approved'?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}`}>{packagePayment.status.toUpperCase()}</span>
             </div>
-            <div className="flex gap-2">
+            <div className="review-actions">
+              <span className={`px-3 py-1 rounded-full text-xs font-bold text-center ${packagePayment.status==='pending'?'bg-yellow-100 text-yellow-700':packagePayment.status==='approved'?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}`}>{packagePayment.status.toUpperCase()}</span>
               {packagePayment.id && <PaymentProof id={packagePayment.id} />}
-              {packagePayment.status !== 'approved' && <button onClick={startPackageEdit} className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">Edit</button>}
-              {packagePayment.status === 'pending' && <>
-                <button onClick={() => approvePkg(packagePayment.id)} className="bg-green-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-green-600">✅ Approve</button>
-                <button onClick={() => rejectPkg(packagePayment.id)} className="bg-red-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-red-600">❌ Reject</button>
-              </>}
-              {packagePayment.status === 'rejected' && <button onClick={() => approvePkg(packagePayment.id)} className="rounded-lg bg-green-500 px-4 py-1.5 text-xs font-bold text-white">Re-Approve</button>}
+              {packagePayment.status !== 'approved' && <button onClick={startPackageEdit} className="review-chip is-detail">View Details</button>}
+              {packagePayment.status === 'pending' && (
+                <div className="review-pair">
+                  <button onClick={() => approvePkg(packagePayment.id)} className="flex-1 bg-green-500 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-green-600">Approve</button>
+                  <button onClick={() => rejectPkg(packagePayment.id)} className="flex-1 bg-red-500 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-red-600">Reject</button>
+                </div>
+              )}
+              {packagePayment.status === 'rejected' && <button onClick={() => approvePkg(packagePayment.id)} className="rounded-lg bg-green-500 px-4 py-2 text-xs font-bold text-white">Re-Approve</button>}
             </div>
           </div>
         </div>
@@ -466,18 +468,22 @@ const ManageUsers = () => {
             {users.length === 0 ? (
               <p className="text-center text-gray-400 py-8">No users found</p>
             ) : users.map(user => (
-              <div key={user.id} className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-gray-50" onClick={() => setSelectedUserId(user.id)}>
-                <div className="min-w-0">
-                  <p className="font-semibold text-gray-800 text-sm truncate">{user.username}</p>
-                  <p className="text-xs text-gray-400 truncate">{user.email} · ID {user.id}</p>
-                  <p className="text-xs text-gray-500">Joined {new Date(user.created_at).toLocaleDateString()} · {user.account_status || 'member'}{user.sponsor ? ` · Sponsor ${user.sponsor}` : ''}</p>
-                  <p className="text-xs font-bold text-green-600 mt-0.5">Rs {(user.balance * 100).toFixed(0)} · Direct {user.direct_team || 0}</p>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${user.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {user.is_active ? 'Active' : 'Blocked'}
-                  </span>
-                  <span className="text-gray-400">ï¿½</span>
+              <div key={user.id} className="p-4">
+                <div className="review-card">
+                  <div className="review-copy">
+                    <p className="font-semibold text-gray-800 text-sm">{user.username}</p>
+                    <p className="text-xs text-gray-400">{user.email} · ID {user.id}</p>
+                    <p className="text-xs text-gray-500 mt-1">Joined {new Date(user.created_at).toLocaleDateString()} · {user.account_status || 'member'}{user.sponsor ? ` · Sponsor ${user.sponsor}` : ''}</p>
+                    <p className="text-xs font-bold text-green-600 mt-1">Rs {(user.balance * 100).toFixed(0)} · Direct {user.direct_team || 0}</p>
+                  </div>
+                  <div className="review-actions">
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold text-center ${user.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      {user.is_active ? 'Active' : 'Blocked'}
+                    </span>
+                    <button type="button" onClick={() => setSelectedUserId(user.id)} className="review-chip is-detail">
+                      View Details
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -509,10 +515,10 @@ const ManageUsers = () => {
                         {user.is_active ? 'Active' : 'Blocked'}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 pl-6">
                       <button onClick={e => { e.stopPropagation(); setSelectedUserId(user.id); }}
-                        className="bg-orange-500 text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-orange-600 transition">
-                        View Detail
+                        className="review-chip is-detail">
+                        View Details
                       </button>
                     </td>
                   </tr>

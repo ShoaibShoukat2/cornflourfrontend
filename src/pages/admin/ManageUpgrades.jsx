@@ -144,27 +144,27 @@ const ManageUpgrades = () => {
       <div className="space-y-3">
         {(data?.requests || []).map((row) => (
           <article key={row.id} className="rounded-2xl border border-gray-100 bg-white p-4">
-            <div className="flex flex-wrap justify-between gap-3">
-              <div>
+            <div className="review-card">
+              <div className="review-copy">
                 <p className="font-bold text-gray-800">{row.username}</p>
                 <p className="text-xs text-gray-500">{row.email || `User ID ${row.user_id}`}</p>
-                <p className="mt-1 text-sm text-gray-600">{row.from_label} → {row.to_label}</p>
-                <p className="text-xs text-gray-400">{new Date(row.submitted_at).toLocaleString()} · {row.status}</p>
-              </div>
-              <div className="text-right text-sm">
-                <p className="text-gray-500">Paid Rs {Number(row.previous_paid).toFixed(0)}</p>
+                <p className="mt-2 text-sm text-gray-600">{row.from_label} → {row.to_label}</p>
+                <p className="text-xs text-gray-400 mt-1">{new Date(row.submitted_at).toLocaleString()} · {row.status}</p>
+                <p className="text-gray-500 text-sm mt-2">Paid Rs {Number(row.previous_paid).toFixed(0)}</p>
                 <p className="font-black text-orange-500">Due {rupees(row.remaining_amount)}</p>
                 <p className="text-xs text-gray-400">Txn {row.transaction_id}</p>
+                {row.admin_note && <p className="mt-2 text-xs text-gray-500">{row.admin_note}</p>}
+              </div>
+              <div className="review-actions">
+                <PaymentProof id={row.id} kind="upgrade" />
+                {row.status === 'pending' && (
+                  <div className="review-pair">
+                    <button type="button" onClick={() => approve(row)} className="flex-1 rounded-xl bg-green-500 py-2 text-xs font-bold text-white">Approve</button>
+                    <button type="button" onClick={() => reject(row)} className="flex-1 rounded-xl bg-red-500 py-2 text-xs font-bold text-white">Reject</button>
+                  </div>
+                )}
               </div>
             </div>
-            <div className="mt-3"><PaymentProof id={row.id} kind="upgrade" /></div>
-            {row.admin_note && <p className="mt-2 text-xs text-gray-500">{row.admin_note}</p>}
-            {row.status === 'pending' && (
-              <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => approve(row)} className="flex-1 rounded-xl bg-green-500 py-2.5 text-sm font-bold text-white">Approve</button>
-                <button type="button" onClick={() => reject(row)} className="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-bold text-white">Reject</button>
-              </div>
-            )}
           </article>
         ))}
         {data && !loading && data.requests.length === 0 && (

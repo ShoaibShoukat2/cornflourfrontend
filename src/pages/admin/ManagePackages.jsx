@@ -169,18 +169,18 @@ const ManagePackages = () => {
           <div className="space-y-4">
             {payments.map(p => (
               <div key={p.id} className="border border-gray-100 rounded-2xl p-4">
-                <div className="flex items-start justify-between gap-4 flex-wrap">
-                  <div>
+                <div className="review-card">
+                  <div className="review-copy">
                     <p className="font-bold text-gray-800">{p.username}</p>
                     <p className="text-xs text-gray-400">{p.email}</p>
                     <p className="text-xs text-gray-400 mt-1">{new Date(p.submitted_at).toLocaleString()}</p>
-                    <p className="text-sm text-gray-600 mt-1">Plan: {plans.find(plan => plan.key === p.package_name)?.name || p.package_name}</p>
+                    <p className="text-sm text-gray-600 mt-2">Plan: {plans.find(plan => plan.key === p.package_name)?.name || p.package_name}</p>
                     <p className="text-sm font-bold text-orange-500 mt-1">Rs {p.amount}</p>
                     {p.sender_name && <p className="text-xs text-gray-500 mt-1">Sender: {p.sender_name} · {p.sender_number}</p>}
                     {p.admin_note && <p className="text-xs text-gray-500 mt-1">Note: {p.admin_note}</p>}
                   </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  <div className="review-actions">
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold text-center ${
                       p.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                       p.status === 'approved' ? 'bg-green-100 text-green-700' :
                       'bg-red-100 text-red-700'
@@ -189,26 +189,25 @@ const ManagePackages = () => {
                     </span>
                     <PaymentProof id={p.id} />
                     {p.status !== 'approved' && (
-                      <button type="button" onClick={() => beginEdit(p)}
-                        className="rounded-lg bg-blue-50 px-4 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100">
-                        Edit Details
+                      <button type="button" onClick={() => beginEdit(p)} className="review-chip is-detail">
+                        View Details
                       </button>
                     )}
                     {p.status === 'pending' && (
-                      <div className="flex gap-2">
+                      <div className="review-pair">
                         <button onClick={() => approve(p.id)}
-                          className="bg-green-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-green-600 transition">
+                          className="flex-1 bg-green-500 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-green-600 transition">
                           Approve
                         </button>
                         <button onClick={() => reject(p.id)}
-                          className="bg-red-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-red-600 transition">
+                          className="flex-1 bg-red-500 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-red-600 transition">
                           Reject
                         </button>
                       </div>
                     )}
                     {p.status === 'rejected' && (
                       <button type="button" onClick={() => approve(p.id)}
-                        className="rounded-lg bg-green-500 px-4 py-1.5 text-xs font-bold text-white hover:bg-green-600">
+                        className="rounded-lg bg-green-500 px-4 py-2 text-xs font-bold text-white hover:bg-green-600">
                         Re-Approve
                       </button>
                     )}

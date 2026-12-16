@@ -32,8 +32,8 @@ const PaymentProof = ({ id, kind = 'package' }) => {
 
   return (
     <>
-      <button type="button" onClick={load} className="text-xs font-bold text-blue-600 underline">
-        {loading ? 'Loading proof...' : 'View payment proof'}
+      <button type="button" onClick={load} className="review-chip" disabled={loading}>
+        {loading ? 'Loading...' : 'View Receipt'}
       </button>
       {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
       {open && src && (

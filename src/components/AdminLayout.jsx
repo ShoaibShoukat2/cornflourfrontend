@@ -146,21 +146,21 @@ const PendingPackagesPanel = ({ onClose }) => {
           )}
           {payments.map(p => (
             <div key={p.id} className="bg-gray-50 rounded-2xl p-4 border border-gray-100">
-              <div className="flex items-start justify-between mb-3">
-                <div>
+              <div className="review-card">
+                <div className="review-copy">
                   <p className="font-bold text-gray-800">{p.username}</p>
                   <p className="text-xs text-gray-400">{p.email}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">{new Date(p.submitted_at).toLocaleString()}</p>
+                  <p className="text-xs text-gray-400 mt-1">{new Date(p.submitted_at).toLocaleString()}</p>
+                  <p className="font-black text-orange-500 text-lg mt-2">Rs {p.amount}</p>
                 </div>
-                <div className="text-right">
-                  <p className="font-black text-orange-500 text-lg">Rs {p.amount}</p>
-                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700">PENDING</span>
+                <div className="review-actions">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 text-center">PENDING</span>
+                  <PaymentProof id={p.id} />
+                  <div className="review-pair">
+                    <button onClick={() => approve(p.id, p.username)} className="flex-1 bg-green-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-green-600 transition">Approve</button>
+                    <button onClick={() => reject(p.id, p.username)} className="flex-1 bg-red-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-red-600 transition">Reject</button>
+                  </div>
                 </div>
-              </div>
-              <div className="mb-3"><PaymentProof id={p.id} /></div>
-              <div className="flex gap-2">
-                <button onClick={() => approve(p.id, p.username)} className="flex-1 bg-green-500 text-white py-2.5 rounded-xl text-sm font-bold hover:bg-green-600 transition">✅ Approve</button>
-                <button onClick={() => reject(p.id, p.username)} className="flex-1 bg-red-500 text-white py-2.5 rounded-xl text-sm font-bold hover:bg-red-600 transition">❌ Reject</button>
               </div>
             </div>
           ))}
@@ -218,7 +218,7 @@ const AdminLayout = ({ children }) => {
 
   const currentPage = navItems.find(n => n.path === location.pathname);
 
-  const SidebarContent = ({ onClose }) => (
+  const renderSidebar = (onClose) => (
     <div className="flex flex-col h-full" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)', width: 260 }}>
 
       {/* Logo */}
@@ -312,14 +312,14 @@ const AdminLayout = ({ children }) => {
 
       {/* Desktop Sidebar — always visible */}
       <div className="hidden md:flex flex-shrink-0" style={{ height: '100vh' }}>
-        <SidebarContent />
+        {renderSidebar()}
       </div>
 
       {/* Mobile Sidebar Overlay — slide in from left */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div className="flex-shrink-0 shadow-2xl" style={{ height: '100vh' }}>
-            <SidebarContent onClose={() => setSidebarOpen(false)} />
+            {renderSidebar(() => setSidebarOpen(false))}
           </div>
           <div className="flex-1 bg-black bg-opacity-60" onClick={() => setSidebarOpen(false)} />
         </div>

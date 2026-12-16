@@ -150,22 +150,23 @@ const NewUserRequests = ({ onRefresh }) => {
       <div className="space-y-3">
         {data?.requests?.map(r => (
           <div key={r.id} className="bg-white border border-gray-100 rounded-2xl p-4">
-            <div className="flex items-start justify-between mb-3">
-              <div>
+            <div className="review-card">
+              <div className="review-copy">
                 <p className="font-bold text-gray-800">{r.username}</p>
                 <p className="text-xs text-gray-400">{r.email}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{new Date(r.submitted_at).toLocaleString()}</p>
+                <p className="text-xs text-gray-400 mt-1">{new Date(r.submitted_at).toLocaleString()}</p>
+                <p className="font-black text-orange-500 mt-2">Rs {r.amount}</p>
+                <p className="text-xs text-gray-400 capitalize">{r.package_name}</p>
                 {r.is_overdue && <p className="text-xs font-bold text-red-600 mt-1">Over approval time</p>}
               </div>
-              <div className="text-right">
-                <p className="font-black text-orange-500">Rs {r.amount}</p>
-                <p className="text-xs text-gray-400 capitalize">{r.package_name}</p>
+              <div className="review-actions">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 text-center">PENDING</span>
+                <PaymentProof id={r.id} />
+                <div className="review-pair">
+                  <button onClick={() => approve(r.id, r.username)} className="flex-1 bg-green-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-green-600 transition">Approve</button>
+                  <button onClick={() => reject(r.id, r.username)} className="flex-1 bg-red-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-red-600 transition">Reject</button>
+                </div>
               </div>
-            </div>
-            <div className="mb-3"><PaymentProof id={r.id} /></div>
-            <div className="flex gap-2">
-              <button onClick={() => approve(r.id, r.username)} className="flex-1 bg-green-500 text-white py-2.5 rounded-xl text-sm font-bold hover:bg-green-600 transition">✅ Approve</button>
-              <button onClick={() => reject(r.id, r.username)} className="flex-1 bg-red-500 text-white py-2.5 rounded-xl text-sm font-bold hover:bg-red-600 transition">❌ Reject</button>
             </div>
           </div>
         ))}

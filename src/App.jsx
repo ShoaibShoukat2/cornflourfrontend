@@ -6,15 +6,14 @@ import UserLayout from './components/UserLayout';
 import AdminLayout from './components/AdminLayout';
 import PrivateRoute from './components/PrivateRoute';
 import AdminRoute from './components/AdminRoute';
-import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Tasks from './pages/Tasks';
-import Wallet from './pages/Wallet';
-import Referrals from './pages/Referrals';
-import Settings from './pages/Settings';
-import ForgotPassword from './pages/ForgotPassword';
+const Tasks = lazy(() => import('./pages/Tasks'));
+const Wallet = lazy(() => import('./pages/Wallet'));
+const Referrals = lazy(() => import('./pages/Referrals'));
+const Settings = lazy(() => import('./pages/Settings'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const ManageUsers = lazy(() => import('./pages/admin/ManageUsers'));
 const ManageWithdrawals = lazy(() => import('./pages/admin/ManageWithdrawals'));
@@ -27,15 +26,15 @@ const ManageUpgrades = lazy(() => import('./pages/admin/ManageUpgrades'));
 const AdminTerms = lazy(() => import('./pages/admin/AdminTerms'));
 const AdminComplaints = lazy(() => import('./pages/admin/AdminComplaints'));
 const AdminHistory = lazy(() => import('./pages/admin/AdminHistory'));
-import Package from './pages/Package';
-import Upgrade from './pages/Upgrade';
-import Contact from './pages/Contact';
-import AccountCreated from './pages/AccountCreated';
-import Notifications from './pages/Notifications';
-import Transactions from './pages/Transactions';
-import Terms from './pages/Terms';
-import Complaint from './pages/Complaint';
-import Levels from './pages/Levels';
+const Package = lazy(() => import('./pages/Package'));
+const Upgrade = lazy(() => import('./pages/Upgrade'));
+const Contact = lazy(() => import('./pages/Contact'));
+const AccountCreated = lazy(() => import('./pages/AccountCreated'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const Transactions = lazy(() => import('./pages/Transactions'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Complaint = lazy(() => import('./pages/Complaint'));
+const Levels = lazy(() => import('./pages/Levels'));
 import MobileBottomNav from './components/MobileBottomNav';
 import LuxHeader from './components/LuxHeader';
 import NetworkBanner from './components/NetworkBanner';
@@ -101,6 +100,7 @@ const AppContent = () => {
       <LuxHeader />
       <Navbar />
       <PageBoundary key={location.pathname}>
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
@@ -121,6 +121,7 @@ const AppContent = () => {
         <Route path="/complaint" element={<PrivateRoute><Complaint /></PrivateRoute>} />
         <Route path="/levels" element={<PrivateRoute><Levels /></PrivateRoute>} />
       </Routes>
+      </Suspense>
       </PageBoundary>
       <MobileBottomNav />
     </UserLayout>
