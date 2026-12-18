@@ -101,7 +101,7 @@ const TaskCard = ({ task, index, onDone, currentEarning }) => {
       <TaskAura step={step} progress={phase === 'timer' ? progress : null} />
       <div className="task-orb-copy">
         <strong>{task.title || `Task ${step}`}</strong>
-        <span>{formatWait(required)} · Rs {currentEarning}</span>
+        <span>{formatWait(required)}</span>
         {phase === 'timer' && <em className="task-orb-wait">{formatWait(timeLeft)} left</em>}
         {phase === 'done' && <em className="task-orb-earned">+Rs {earning} earned</em>}
         {phase === 'error' && <em className="task-orb-error">{errMsg}</em>}

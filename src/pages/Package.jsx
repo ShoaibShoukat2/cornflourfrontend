@@ -61,6 +61,7 @@ const Package = () => {
   const [error, setError] = useState('');
   const [statusInfo, setStatusInfo] = useState(null);
   const [priceMap, setPriceMap] = useState({});
+  const [pageReady, setPageReady] = useState(false);
 
   useEffect(() => {
     fetchStatus();
@@ -68,9 +69,7 @@ const Package = () => {
       const next = {};
       (res.data || []).forEach((plan) => { next[plan.key] = Number(plan.price); });
       setPriceMap(next);
-    }).catch(() => {
-      setError('Could not load updated plan prices. Please refresh before sending payment.');
-    });
+    }).catch(() => {});
   }, []);
 
   const packages = PACKAGES.map((pkg) => ({ ...pkg, price: priceMap[pkg.key] || pkg.price }));
@@ -80,10 +79,13 @@ const Package = () => {
       const res = await api.get('/auth/package-status/');
       setStatusInfo(res.data);
       if (res.data.status === 'pending') setStep('submitted');
-      if (res.data.status === 'approved') setStep('active');
-      if (res.data.status === 'rejected') setStep('rejected');
+      else if (res.data.status === 'approved') setStep('active');
+      else if (res.data.status === 'rejected') setStep('rejected');
+      // else status is 'none' — show info (plan selection)
     } catch {
-      setError('Could not load your package status. Please refresh the page.');
+      // If status check fails, still show plan selection — don't block the page
+    } finally {
+      setPageReady(true);
     }
   };
 
@@ -268,14 +270,23 @@ const Package = () => {
     <div className="py-8 px-4">
       <div className="max-w-sm mx-auto">
 
+        {/* Show spinner while checking status */}
+        {!pageReady && (
+          <div className="text-center py-16">
+            <div className="text-4xl mb-3">⏳</div>
+            <p className="text-white/60 text-sm">Loading plans...</p>
+          </div>
+        )}
+
+        {pageReady && <>
         {/* Header */}
         <div className="text-center mb-8">
           <img src={logo} alt="INSTOVA" className="w-20 h-20 rounded-3xl mx-auto mb-3 object-cover neon-task-logo border-2 border-purple-500/30" />
           <h1 className="text-2xl font-black neon-title">Choose Your Plan</h1>
-          <p className="text-white text-opacity-60 text-sm mt-1 opacity-60">One time investment • Earn daily</p>
+          <p className="text-white/60 text-sm mt-1">One time investment • Earn daily</p>
         </div>
 
-        {error && <div className="bg-red-500 bg-opacity-20 border border-red-400 text-red-300 text-sm px-4 py-3 rounded-2xl text-center mb-4">{error}</div>}
+        {error && <div className="bg-red-500/20 border border-red-400 text-red-300 text-sm px-4 py-3 rounded-2xl text-center mb-4">{error}</div>}
 
         {/* Package Cards — each with unique flower */}
         <div className="space-y-4">
@@ -283,30 +294,30 @@ const Package = () => {
             <div key={pkg.key} className="relative rounded-3xl overflow-hidden shadow-xl animate-fadeIn"
               style={{ background: pkg.gradient }}>
               {pkg.badge && (
-                <div className="absolute top-3 right-3 bg-white bg-opacity-25 text-white text-xs font-black px-3 py-1 rounded-full">
+                <div className="absolute top-3 right-3 bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">
                   {pkg.badge}
                 </div>
               )}
               <div className="p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  {/* Flower emoji — animated */}
                   <span className="text-5xl" style={{ display: 'inline-block', animation: 'flowerSway 2s ease-in-out infinite' }}>
                     {pkg.flower}
                   </span>
                   <div>
                     <p className="text-white font-black text-lg leading-none">{pkg.name}</p>
-                    <p className="text-white text-opacity-90 text-2xl font-black mt-1">Rs {pkg.price}</p>
+                    <p className="text-white/70 text-xs">{pkg.flowerName}</p>
+                    <p className="text-white text-2xl font-black mt-0.5">Rs {pkg.price}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {pkg.features.map((f, i) => (
-                    <span key={i} className="bg-white bg-opacity-20 text-white text-xs px-2 py-1 rounded-full font-medium">
+                    <span key={i} className="bg-white/20 text-white text-xs px-2 py-1 rounded-full font-medium">
                       ✓ {f}
                     </span>
                   ))}
                 </div>
                 <button onClick={() => handleBuyClick(pkg)}
-                  className="w-full bg-white font-black py-3 rounded-2xl text-sm shadow-lg hover:opacity-90 transition"
+                  className="w-full bg-white font-black py-3 rounded-2xl text-sm shadow-lg hover:opacity-90 active:scale-95 transition"
                   style={{ color: pkg.color }}>
                   {pkg.flower} Bloom Now — Rs {pkg.price}
                 </button>
@@ -327,6 +338,7 @@ const Package = () => {
             ))}
           </div>
         </div>
+        </>}
 
       </div>
 
