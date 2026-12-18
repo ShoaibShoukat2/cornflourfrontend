@@ -164,75 +164,80 @@ const Package = () => {
 
   // ── PAYMENT ──
   if (step === 'payment' && account && selectedPkg) return (
-    <div className="py-8 px-4">
+    <div className="py-6 px-4">
       <div className="max-w-sm mx-auto space-y-4">
         {/* Header with flower */}
-        <div className="text-center text-white mb-6">
-          <div className="text-6xl mb-2 animate-bounce">{selectedPkg.flower}</div>
-          <p className="text-sm font-semibold text-white/60">{selectedPkg.flowerName}</p>
-          <h2 className="text-xl font-black mt-1">{selectedPkg.name} Package</h2>
+        <div className="text-center mb-2">
+          <div className="text-6xl mb-1" style={{ display: 'inline-block', animation: 'flowerSway 2s ease-in-out infinite' }}>
+            {selectedPkg.flower}
+          </div>
+          <p className="text-sm text-white/60">{selectedPkg.flowerName}</p>
+          <h2 className="text-xl font-black text-white mt-1">{selectedPkg.name} Package</h2>
           <p className="text-3xl font-black mt-1" style={{ color: selectedPkg.color }}>Rs {selectedPkg.price}</p>
         </div>
 
         {/* Bank Details */}
-        <div className="bg-white bg-opacity-10 backdrop-blur rounded-3xl p-5 border border-white border-opacity-20">
-          <p className="text-white text-xs font-semibold uppercase mb-3 opacity-70">Send Payment To</p>
+        <div className="neon-card p-5">
+          <p className="text-xs font-semibold text-white/50 uppercase mb-3">Send Payment To</p>
           <div className="space-y-3">
-            {[
-              { label: 'Bank', value: account.bank_name },
-              { label: 'Name', value: account.account_title },
-            ].map(({ label, value }) => (
-              <div key={label} className="flex justify-between items-center">
-                <span className="text-white text-opacity-60 text-sm opacity-60">{label}</span>
-                <span className="text-white font-bold text-sm">{value}</span>
-              </div>
-            ))}
-            <div className="bg-white bg-opacity-20 rounded-2xl p-3 text-center mt-2">
-              <p className="text-white text-opacity-60 text-xs mb-1 opacity-60">Account Number</p>
+            <div className="flex justify-between items-center">
+              <span className="text-white/60 text-sm">Bank</span>
+              <span className="text-white font-bold text-sm">{account.bank_name}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-white/60 text-sm">Account Name</span>
+              <span className="text-white font-bold text-sm">{account.account_title}</span>
+            </div>
+            <div className="rounded-2xl p-3 text-center mt-1" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)' }}>
+              <p className="text-white/50 text-xs mb-1">Account Number</p>
               <p className="text-white font-black text-xl tracking-widest">{account.account_number}</p>
             </div>
-            <div className="text-center">
-              <p className="text-white text-opacity-60 text-xs opacity-60">Amount</p>
+            <div className="text-center pt-1">
+              <p className="text-white/50 text-xs">Amount to Send</p>
               <p className="font-black text-2xl" style={{ color: selectedPkg.color }}>Rs {selectedPkg.price}</p>
             </div>
           </div>
         </div>
 
         {/* Sender Info — Only 2 fields (no Transaction Number) */}
-        <div className="bg-white bg-opacity-10 backdrop-blur rounded-3xl p-5 border border-white border-opacity-20 space-y-3">
-          <p className="text-white text-sm font-bold text-center mb-1">Your Sender Details</p>
+        <div className="neon-card p-5 space-y-3">
+          <p className="text-white text-sm font-bold text-center">Your Sender Details</p>
 
           <div>
-            <label className="text-white/60 text-xs block mb-1">Sender Name <span className="text-red-400">*</span></label>
+            <label className="text-white/60 text-xs block mb-1.5">
+              Sender Name <span className="text-red-400">*</span>
+            </label>
             <input
               value={senderName}
               onChange={e => setSenderName(e.target.value)}
               placeholder="Enter sender name"
-              className="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white placeholder-white/40 text-sm focus:outline-none focus:border-white/50"
+              className="neon-input"
               required
             />
           </div>
 
           <div>
-            <label className="text-white/60 text-xs block mb-1">Sender Number <span className="text-red-400">*</span></label>
+            <label className="text-white/60 text-xs block mb-1.5">
+              Sender Number <span className="text-red-400">*</span>
+            </label>
             <input
               value={senderNumber}
               onChange={e => setSenderNumber(e.target.value)}
               placeholder="Enter sender number"
-              className="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white placeholder-white/40 text-sm focus:outline-none focus:border-white/50"
+              className="neon-input"
               required
             />
           </div>
         </div>
 
         {/* Screenshot Upload */}
-        <div className="bg-white bg-opacity-10 backdrop-blur rounded-3xl p-5 border border-white border-opacity-20">
+        <div className="neon-card p-5">
           <p className="text-white text-sm font-bold text-center mb-3">Upload Payment Screenshot</p>
           <label className="block cursor-pointer">
-            <div className={`border-2 border-dashed rounded-2xl p-6 text-center transition ${screenshotPreview ? 'border-green-400' : 'border-white border-opacity-30'}`}>
+            <div className={`border-2 border-dashed rounded-2xl p-6 text-center transition ${screenshotPreview ? 'border-green-400' : 'border-white/20'}`}>
               {screenshotPreview
                 ? <img src={screenshotPreview} alt="ss" className="max-h-40 mx-auto rounded-xl object-contain" />
-                : <><div className="text-3xl mb-2">📸</div><p className="text-white text-opacity-60 text-sm opacity-60">Tap to upload</p></>
+                : <><div className="text-3xl mb-2">📸</div><p className="text-white/50 text-sm">Tap to upload screenshot</p></>
               }
             </div>
             <input type="file" accept="image/*" onChange={handleScreenshot} className="hidden" />
@@ -243,9 +248,18 @@ const Package = () => {
             style={{ background: selectedPkg.gradient }}>
             {loading ? 'Submitting...' : '✅ Submit Payment'}
           </button>
-          <button onClick={() => setStep('info')} className="mt-2 w-full text-white text-opacity-50 text-sm py-2 opacity-50">← Back</button>
+          <button onClick={() => setStep('info')} className="mt-2 w-full text-white/40 text-sm py-2 hover:text-white/70 transition">
+            ← Back to plans
+          </button>
         </div>
       </div>
+
+      <style>{`
+        @keyframes flowerSway {
+          0%, 100% { transform: rotate(-5deg) scale(1); }
+          50% { transform: rotate(5deg) scale(1.1); }
+        }
+      `}</style>
     </div>
   );
 
@@ -302,13 +316,13 @@ const Package = () => {
         </div>
 
         {/* How it works */}
-        <div className="mt-6 bg-white bg-opacity-10 rounded-3xl p-5 border border-white border-opacity-10">
+        <div className="mt-6 neon-card p-5">
           <p className="text-white font-bold text-center mb-4">How to Buy</p>
           <div className="space-y-3">
             {['Choose a package & tap Bloom Now', 'Send payment via JazzCash / EasyPaisa', 'Enter sender name & number, upload screenshot', 'Account activated within 24 hours'].map((t, i) => (
               <div key={i} className="flex items-center gap-3">
                 <div className="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center flex-shrink-0">{i + 1}</div>
-                <p className="text-white text-opacity-80 text-sm opacity-80">{t}</p>
+                <p className="text-white/70 text-sm">{t}</p>
               </div>
             ))}
           </div>
